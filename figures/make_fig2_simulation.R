@@ -44,7 +44,7 @@ panel <- function(data, y, se = NULL, ref = NULL, ylab, strips = FALSE) {
 }
 
 p_bias <- panel(perf, "bias", se = "mcse_bias", ref = 0, ylab = "Bias\n(g/kg/day)", strips = TRUE)
-p_rmse <- panel(perf, "rmse", ylab = "RMSE") + expand_limits(y = 0)
+p_rmse <- panel(perf, "rmse", ylab = "RMSE\n(g/kg/day)") + expand_limits(y = 0)
 p_cov <- panel(mutate(perf, coverage = 100 * coverage, mcse_coverage = 100 * mcse_coverage),
                "coverage", se = "mcse_coverage", ref = 95, ylab = "Coverage of 95%\ninterval (%)") +
   labs(x = "SD of participant-specific change-points (g/kg/day)")

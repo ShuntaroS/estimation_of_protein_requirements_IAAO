@@ -1,5 +1,5 @@
 ---
-title: "Simulation study for the R1 revision"
+title: "Simulation study for the R2 revision"
 author:
   - Shuntaro Sato
 date: now
@@ -17,7 +17,7 @@ format:
 * **Aims**: to compare Models 2, 3, and 4 for estimating the population change-point (the mean of the participant-specific change-points, which corresponds to the EAR) when change-points do or do not vary among participants, and to evaluate Model 4 for the SD of the change-points and for participant-specific change-points.
 * **Data-generating mechanisms**: y = plateau + u0 + (slope + u1) × min(x − cp_i, 0) + e, with cp_i = 0.9 + u3; plateau 1.3, slope −0.8, SD(u0) = SD(u1) = SD(e) = 0.15 (based on the fits to the four datasets); protein intakes 0.1, 0.3, 0.6, 0.9, 1.2, 1.5, and 1.8 g/kg/day. Factors: SD of change-points (0, 0.1, 0.2 g/kg/day) × number of participants (8, 16) × intake levels per participant (all 7, or 4 selected at random) = 12 scenarios; 500 replicates each.
 * **Estimands**: population change-point (0.9 g/kg/day), SD of the change-points, participant-specific change-points.
-* **Methods**: as in the analysis of the published data. Models 2 and 3: REML profile over candidate change-points from 0 to 2.5 g/kg/day by 0.01, with the AIC-based 95% interval. Model 4: population change-point bounded to (0, 2.5) g/kg/day with a Normal(0, 1) prior on the logit scale; half-normal(0, 0.3) (primary) and half-normal(0, 1) priors for the SD of the change-points; 4 chains of 2000 iterations including 1000 warm-up iterations; point estimates are posterior medians and intervals are 95% equal-tailed credible intervals. Random change-point model of Tang et al. (2014) (only the change-point varies among participants): maximum likelihood with the exact likelihood (Tang (ML)) and with the first-order approximation (Tang (FO)), Wald 95% CI with t quantile (df = participants − 1), change-point restricted to (0, 2.5).
+* **Methods**: as in the analysis of the published data. Models 2 and 3: REML profile over candidate change-points from 0 to 2.5 g/kg/day by 0.01, with the AIC-based 95% interval. Model 3 uses an optimizer iteration limit of 500 at each candidate. Model 4: population change-point bounded to (0, 2.5) g/kg/day with a Normal(0, 1) prior on the logit scale; half-normal(0, 0.3) (primary) and half-normal(0, 1) priors for the SD of the change-points; 4 chains of 2000 iterations including 1000 warm-up iterations; point estimates are posterior medians and intervals are 95% equal-tailed credible intervals. Random change-point model of Tang et al. (2014) (only the change-point varies among participants): maximum likelihood with the exact likelihood (Tang (ML)) and with the first-order approximation (Tang (FO)), Wald 95% CI with t quantile (df = participants − 1), change-point restricted to (0, 2.5).
 * **Performance measures**: bias, empirical SE, RMSE, and coverage and width of the 95% intervals, with Monte Carlo SEs.
 
 ```{r}

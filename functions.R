@@ -1,4 +1,4 @@
-# Functions for the R1 revision analyses (PONE-D-26-20307)
+# Functions for the R2 revision analyses (PONE-D-26-20307)
 #
 # Changes from the submitted code (analyses_4studies_2506.qmd in the version of this repository at submission):
 #   * Model 4: the bounds of the population change-point are passed to Stan. In the submitted
@@ -11,6 +11,9 @@
 #     range as the bounds of the population change-point in Model 4. Candidates at or below the
 #     lowest intake cannot be fitted and are skipped. The estimates and intervals for the four
 #     datasets are identical with both ranges.
+#
+# Added in the R2 revision: R2 and RMSPE of the population-level curves (fit_statistics(),
+# fitted_pop_model4()).
 
 suppressPackageStartupMessages({
   library(tidyverse)
@@ -33,6 +36,15 @@ load_ds <- function(path) {
     )
 }
 
+# ---- Fit of the population-level curves (added in the R2 revision) -----------
+
+# R2 = 1 - SSE/SST and RMSPE = sqrt(SSE/n) of fitted values, computed from the same observations
+# used to fit the model (in-sample). The same formulas are used for all models.
+fit_statistics <- function(y, fitted) {
+  sse <- sum((y - fitted)^2)
+  tibble(n = length(y), R2 = 1 - sse / sum((y - mean(y))^2), RMSPE = sqrt(sse / length(y)))
+}
+
 # ---- Models 2 and 3: profile over candidate change-points --------------------
 
 # Fits Model 2 (random intercept) or Model 3 (random intercept and slope) for a
@@ -41,7 +53,7 @@ fit_mixed_at <- function(data, cp, random_slope = FALSE, method = "REML") {
   d <- mutate(data, X = (protein < cp) * (protein - cp))
   if (random_slope) {
     lme(outcome ~ X, random = ~ X | id, data = d, method = method,
-        control = lmeControl(opt = "optim"))
+        control = lmeControl(opt = "optim", msMaxIter = 500))
   } else {
     lme(outcome ~ X, random = ~ 1 | id, data = d, method = method)
   }
@@ -153,6 +165,15 @@ individual_model4 <- function(res) {
       cp_upper = quantile(cp[, i], 0.975, names = FALSE)
     )
   })
+}
+
+# Population-level fitted values (random effects set to zero) at the observed intakes:
+# posterior median at each intake, as for the population curve drawn in Fig 3
+fitted_pop_model4 <- function(res) {
+  e <- rstan::extract(res$fit, pars = c("beta", "betakp"))
+  x_minus_cp <- outer(-as.vector(e$betakp), res$data$protein, "+")  # draws x observations
+  mu <- e$beta[, 1] + e$beta[, 2] * pmin(x_minus_cp, 0)
+  apply(mu, 2, median)
 }
 
 # Posterior-median curves (population curve with random effects set to zero, and

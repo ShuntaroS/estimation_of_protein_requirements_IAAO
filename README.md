@@ -1,6 +1,14 @@
 # Change-point estimation of protein requirements with the IAAO method: code and data
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23492338.svg)](https://doi.org/10.5281/zenodo.23492338)
+## Second revision (R2)
+
+Run `quarto render analysis_R1.qmd` for the four published datasets and `quarto render simulation_report.qmd` for the 6,000 saved simulations. The analysis filename retains R1 for compatibility. Both reports describe R2.
+
+- Model 3 now allows 500 optimizer iterations per candidate change-point (previously 50). The estimate for Wu et al. is 0.82 g/kg/day (interval 0.69–1.03).
+- We refitted Model 3 for the same 12 scenarios and 500 seeds per scenario. All 6,000 datasets yielded an estimate. Of the 5,997 datasets with estimates in both versions, 1,152 estimates changed. We retained the other models’ results. Model 3 runtime is unavailable for the refits and is recorded as NA.
+- Figure 3 shows in-sample R² and RMSPE for each population curve. The values are saved in `output/table_fit_statistics.csv`. They describe fit to the observed outcomes, not accuracy of the change-point estimates.
+
+[Previous release (v2.0) on Zenodo](https://doi.org/10.5281/zenodo.23492338)
 
 This repository contains the data and R code for the following article:
 
@@ -85,15 +93,15 @@ The random seeds of the data generation and of Stan are fixed, so the results ar
 | Article | Source |
 |---|---|
 | Fig 2 | `figures/make_fig2_simulation.R` (data: `figures/sim_performance_population.csv`, written by `simulation_report.qmd`) |
-| Fig 3 | `figures/make_fig3_actual_data.R` (data: `figures/fig3_*.csv`, written by `analysis_R1.qmd`) |
+| Fig 3 | `figures/make_fig3_actual_data.R` (data: `figures/fig3_*.csv` and `output/table_fit_statistics.csv`, written by `analysis_R1.qmd`) |
 | Table 2 | `output/table2_revised.csv` and `output/table2_full.csv` for Models 2 to 4, and `output/table_tang_published_data.csv` (rows `FO`) for the Tang model (`analysis_R1.qmd`) |
 | S1 Fig | `figures/S1_Fig.pdf` (`analysis_R1.qmd`) |
 | S1 Table | `output/simulation_population.csv`, `output/simulation_individual.csv`, and `output/simulation_population_converged.csv` (`simulation_report.qmd`) |
 | S2 Table | `output/table_sensitivity.csv` (`analysis_R1.qmd`) |
 
-## Changes from the version at submission
+## Earlier changes from v1.0 to v2.0
 
-The version of this repository at submission (release v1.0) contains `analyses_4studies_2506.qmd`. The main changes in this version are:
+The version of this repository at submission (release v1.0) contains `analyses_4studies_2506.qmd`. The main changes in v2.0 were:
 
 1. **Model 4**: the bounds of the population-level change-point, (0, 2.5) g/kg/day, are now passed to Stan; in the submitted code, these arguments were dropped and the default bounds, (0.5, 2.0), were used. The scale of the half-normal prior for the SD of the random change-point is now an argument (0.3 in the primary analysis and 1 in the sensitivity analysis). Posterior distributions are summarized by medians and 95% equal-tailed credible intervals.
 2. **Models 2 and 3**: the candidate change-points now range from 0 to 2.5 g/kg/day, the same range as in Model 4 (submitted: 0.5 to 2.5). The estimates and intervals for the four datasets are unchanged.
@@ -102,7 +110,7 @@ The version of this repository at submission (release v1.0) contains `analyses_4
 
 ## Citation
 
-If you use this code or data, please cite the article and this archive:
+If you use this code or data, please cite the article and the release you used. The archive listed below is for the previous release:
 
 - Sato S, Hatamoto Y, Matsumoto M. Change-Point Estimation of Protein Requirements Allowing for Inter-Individual Variation Using the Indicator Amino Acid Oxidation Method: A Bayesian Random Change-Point Model. PLOS ONE (under review).
 - Sato S. Code and data for: Change-point estimation of protein requirements allowing for inter-individual variation using the indicator amino acid oxidation method (version 2.0). Zenodo; 2026. https://doi.org/10.5281/zenodo.23492338

@@ -1,5 +1,5 @@
 ---
-title: "Change-point estimation of protein requirements from IAAO data: analyses for the R1 revision"
+title: "Change-point estimation of protein requirements from IAAO data: analyses for the R2 revision"
 author:
   - Shuntaro Sato
 date: now
@@ -19,7 +19,7 @@ execute:
 # Setup
 
 This document reproduces the analyses of the four published datasets for the revised manuscript
-(PONE-D-26-20307, R1). Changes from the submitted code (`analyses_4studies_2506.qmd` in the version of this repository at submission)
+(PONE-D-26-20307, R2). Changes from the submitted code (`analyses_4studies_2506.qmd` in the version of this repository at submission)
 are listed at the top of `functions.R`; in short, the bounds of the population change-point of
 Model 4 are now passed to Stan, and the scale of the prior for the SD of the random
 change-point is an argument. The simulation study is in `simulation_report.qmd`.
@@ -88,7 +88,7 @@ gt(data_summary)
 As in the submitted analysis: `lme()` with REML, and the 95% CI defined by the candidate
 change-points closest to the estimate at which the AIC exceeds its minimum by 4. The candidate
 change-points span 0 to 2.5 g/kg/day by 0.01 (submitted: 0.5 to 2.5), the same range as the
-bounds of the population change-point in Model 4; the results are identical with both ranges.
+bounds of the population change-point in Model 4; Model 3 allows up to 500 optimizer iterations per candidate.
 
 ```{r}
 #| message: false
@@ -138,7 +138,8 @@ m4 <- expand_grid(study = seq_len(nrow(data_by_study)), s = seq_len(nrow(m4_sett
       pop = summarise_model4(res),
       ind = individual_model4(res),
       sd_cp_draws = rstan::extract(res$fit, pars = "u_sd")$u_sd[, 3],
-      curves = if (st$setting == "primary") curves_model4(res) else NULL
+      curves = if (st$setting == "primary") curves_model4(res) else NULL,
+      pop_fitted = if (st$setting == "primary") fitted_pop_model4(res) else NULL
     )
     rm(res); gc()
     out
@@ -254,6 +255,47 @@ m4_ind |> filter(setting == "primary") |>
   gt() |> fmt_number(columns = mean_ci_width, decimals = 2)
 ```
 
+# Fit of the population-level curves (R2 revision)
+
+R² and RMSPE of the population-level curves drawn in Fig 3 (random effects set to zero), computed
+at the observed intakes from the same observations used to fit the models: R² = 1 − SSE/SST and
+RMSPE = √(SSE/n), with the same formulas for all models. For Model 4, the fitted value at each
+intake is the posterior median, as for the curve in Fig 3. These values describe the fit to
+¹³CO₂; they do not indicate the accuracy of the estimated change-points, which is evaluated in the
+simulation study. RMSPE is in the units of ¹³CO₂ in each original figure.
+
+```{r}
+fit_pop <- map_dfr(seq_len(nrow(data_by_study)), function(s) {
+  d <- data_by_study$data[[s]]
+  ms <- data_by_study$manuscript[s]
+  at_obs <- function(m, slope) {
+    cp <- mixed$cp[mixed$manuscript == ms & mixed$model == m]
+    fit <- fit_mixed_at(d, cp, slope)
+    as.vector(predict(fit, newdata = mutate(d, X = (protein < cp) * (protein - cp)), level = 0))
+  }
+  tg <- tang |> filter(manuscript == ms, approx == "FO")
+  f4 <- m4 |> filter(manuscript == ms, setting == "primary") |> pull(out) |> pluck(1, "pop_fitted")
+  stopifnot(length(f4) == nrow(d))
+  fitted <- list(
+    "Model 2" = at_obs("Model 2", FALSE),
+    "Model 3" = at_obs("Model 3", TRUE),
+    "Tang model" = tg$b0 + tg$b1 * pmin(d$protein - tg$est, 0),
+    "Model 4" = f4
+  )
+  imap_dfr(fitted, ~ fit_statistics(d$outcome, .x) |> mutate(model = .y, .before = 1)) |>
+    mutate(manuscript = ms, mean_outcome = mean(d$outcome), .before = 1)
+})
+write_csv(fit_pop, "output/table_fit_statistics.csv")
+
+fit_pop |>
+  mutate(RMSPE_pct = 100 * RMSPE / mean_outcome) |>
+  select(manuscript, model, n, R2, RMSPE, RMSPE_pct) |>
+  gt(groupname_col = "manuscript") |>
+  fmt_number(columns = c(R2, RMSPE), decimals = 3) |>
+  fmt_number(columns = RMSPE_pct, decimals = 1) |>
+  cols_label(RMSPE_pct = "RMSPE (% of mean)")
+```
+
 # Figures
 
 The figures of the manuscript are saved in `figures/`.
@@ -262,7 +304,7 @@ The figures of the manuscript are saved in `figures/`.
 
 All participants are shown, with a different point shape for each participant within a study (16 shapes).
 The submitted Fig 2 used the default shape palette, which has only six shapes, so the data of participants
-beyond the sixth were not drawn. The size (7 x 6 in) and font sizes are those of the submitted Fig 2.
+beyond the sixth were not drawn. Each panel now includes the in-sample fit statistics.
 The Tang model (first-order approximation) is drawn at its population change-point, like the other models.
 The data for the figure are written to `figures/`, and the figure is drawn by `figures/make_fig3_actual_data.R`,
 which can also be run on its own to adjust the figure.
