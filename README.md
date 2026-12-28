@@ -8,6 +8,8 @@ Run `quarto render analysis_R1.qmd` for the four published datasets and `quarto 
 - We refitted Model 3 for the same 12 scenarios and 500 seeds per scenario. All 6,000 datasets yielded an estimate. Of the 5,997 datasets with estimates in both versions, 1,152 estimates changed. We retained the other models’ results. Model 3 runtime is unavailable for the refits and is recorded as NA.
 - Figure 3 shows in-sample R² and RMSPE for each population curve. The values are saved in `output/table_fit_statistics.csv`. They describe fit to the observed outcomes, not accuracy of the change-point estimates.
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25712436.svg)](https://doi.org/10.5281/zenodo.25712436)
+
 [Previous release (v2.0) on Zenodo](https://doi.org/10.5281/zenodo.23492338)
 
 This repository contains the data and R code for the following article:
@@ -110,10 +112,10 @@ The version of this repository at submission (release v1.0) contains `analyses_4
 
 ## Citation
 
-If you use this code or data, please cite the article and the release you used. The archive listed below is for the previous release:
+If you use this code or data, please cite the article and the release you used. The citation below is for v2.1:
 
 - Sato S, Hatamoto Y, Matsumoto M. Change-Point Estimation of Protein Requirements Allowing for Inter-Individual Variation Using the Indicator Amino Acid Oxidation Method: A Bayesian Random Change-Point Model. PLOS ONE (under review).
-- Sato S. Code and data for: Change-point estimation of protein requirements allowing for inter-individual variation using the indicator amino acid oxidation method (version 2.0). Zenodo; 2026. https://doi.org/10.5281/zenodo.23492338
+- Sato S. Code and data for: Change-point estimation of protein requirements allowing for inter-individual variation using the indicator amino acid oxidation method (version 2.1). Zenodo; 2026. https://doi.org/10.5281/zenodo.25712436
 
 ## License
 
